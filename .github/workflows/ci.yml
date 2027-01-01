@@ -22,6 +22,8 @@ jobs:
           alr -n exec -- gprbuild -p -q -P tests/unit/unit_tests.gpr
       - name: Install GNAT, GPRbuild and GNATprove for the tests
         run: |
+          # alr gets no release inside a crate, which this repository is.
+          cd "$RUNNER_TEMP"
           alr -n toolchain --select gnat_native=16.1.0 gprbuild=26.0.1
           alr -n get gnatprove=16.1.0
           echo "$(dirname $(find ~/.local/share/alire/toolchains -name gnat -path '*gnat_native_16.1.0*/bin/*' -type f | head -1))" >> $GITHUB_PATH
