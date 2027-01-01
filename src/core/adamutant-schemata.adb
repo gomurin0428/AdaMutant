@@ -11,6 +11,12 @@ package body AdaMutant.Schemata is
    Unit_Name : constant String := "AdaMutant_Schemata_Support";
    Style_Off : constant String := "pragma Style_Checks (Off);";
 
+   --  GNAT puts "___ghost_" before the link name of whatever a ghost
+   --  package or subprogram declares, even of a function that it imports
+   --  from C.  The support unit exports its function under that name too,
+   --  for the schemas of such units.
+   Ghost_Symbol : constant String := "___ghost_" & Symbol;
+
    function Image (N : Natural) return String is
       S : constant String := N'Image;
    begin
@@ -611,6 +617,9 @@ package body AdaMutant.Schemata is
       & "   function Active (Site : Standard.Integer)" & LF
       & "     return Standard.Integer;" & LF
       & "   pragma Export (C, Active, """ & Symbol & """);" & LF
+      & "   function Active_In_Ghost (Site : Standard.Integer)" & LF
+      & "     return Standard.Integer;" & LF
+      & "   pragma Export (C, Active_In_Ghost, """ & Ghost_Symbol & """);" & LF
       & "end " & Unit_Name & ";" & LF);
 
    function Ada_Literal (S : String) return String is
@@ -766,6 +775,11 @@ package body AdaMutant.Schemata is
       & "      end if;" & LF
       & "      return Value;" & LF
       & "   end Active;" & LF
+      & "   function Active_In_Ghost (Site : Standard.Integer)" & LF
+      & "     return Standard.Integer is" & LF
+      & "   begin" & LF
+      & "      return Active (Site);" & LF
+      & "   end Active_In_Ghost;" & LF
       & (if Coverage_Dir = "" then ""
          else
            "begin" & LF
