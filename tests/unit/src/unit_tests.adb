@@ -4207,6 +4207,14 @@ procedure Unit_Tests is
              and then Ada.Strings.Fixed.Index
                         (Support_Spec, "adamutant_schemata_active") > 0,
              "schemata: support unit");
+      --  What a ghost unit imports has "___ghost_" before its link name.
+      Check (Ada.Strings.Fixed.Index
+               (Support_Spec,
+                "pragma Export (C, Active_In_Ghost,"
+                & " ""___ghost_adamutant_schemata_active"");") > 0
+             and then Ada.Strings.Fixed.Index
+                        (Support_Body, "return Active (Site);") > 0,
+             "schemata: support unit for ghost units");
 
       --  Compiler messages.
       declare
