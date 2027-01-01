@@ -444,6 +444,49 @@ EXAMPLES = {
                 "   end if;\n"
                 "end Test_Calculator;\n"},
     },
+    # Mutants in a ghost package, in each kind of place that the one build
+    # for all mutants can switch: an expression function, a condition and a
+    # statement.  In a ghost package GNAT changes the link name of the
+    # function that says which mutant is active, and without that name the
+    # build fails.
+    "ghost_package": {
+        "exit": 0, "example": "calculator", "max_single_builds": 0,
+        "config": 'mutators = ["ArithmeticOperator"]\n',
+        "drop_keys": ["equivalence_build"],
+        "extra": {
+            "src/model.ads":
+                "package Model with Ghost is\n"
+                "   function Sum (A, B : Integer) return Integer is (A + B);\n"
+                "   function Is_Large (A, B : Integer) return Boolean;\n"
+                "end Model;\n",
+            "src/model.adb":
+                "package body Model is\n"
+                "   function Is_Large (A, B : Integer) return Boolean is\n"
+                "      Next : Integer := 0;\n"
+                "   begin\n"
+                "      if A + B > 10 then\n"
+                "         return True;\n"
+                "      end if;\n"
+                "      Next := B + 1;\n"
+                "      return Next > 9;\n"
+                "   end Is_Large;\n"
+                "end Model;\n",
+            "tests/test_calculator.adb":
+                "with Ada.Command_Line;\n"
+                "with Calculator; use Calculator;\n"
+                "with Model;\n"
+                "procedure Test_Calculator is\n"
+                "begin\n"
+                "   if Add (2, 3) /= 5 or else Sum_To (4) /= 10 or else not Is_Even (4)\n"
+                "   then\n"
+                "      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);\n"
+                "   end if;\n"
+                "   pragma Assert (Model.Sum (2, 3) = 5);\n"
+                "   pragma Assert (Model.Is_Large (6, 5));\n"
+                "   pragma Assert (Model.Is_Large (1, 9));\n"
+                "   pragma Assert (not Model.Is_Large (2, 8));\n"
+                "end Test_Calculator;\n"},
+    },
     # Without coverage analysis the same mutants are run, and survive.
     "coverage_off": {
         "exit": 2, "example": "calculator", "extra": SPARE,

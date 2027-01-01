@@ -1,0 +1,9 @@
+{
+ "src/calculator.adb:42:17 ArithmeticOperator -": "Killed",
+ "src/calculator.adb:43:25 ArithmeticOperator -": "Killed",
+ "src/calculator.adb:5:16 ArithmeticOperator -": "Killed",
+ "src/calculator.ads:9:56 ArithmeticOperator *": "Killed",
+ "src/model.adb:5:12 ArithmeticOperator -": "Killed",
+ "src/model.adb:8:17 ArithmeticOperator -": "Killed",
+ "src/model.ads:2:55 ArithmeticOperator -": "Killed"
+}
